@@ -1,0 +1,8 @@
+model,question,n,log_loss,delta_ll_vs_raw_nats,delta_ll_vs_calibrated_nats,delta_ll_vs_calibrated_bits,delta_ll_vs_calibrated_paired_ci,delta_ll_vs_calibrated_block_ci
+market_raw,What does the futures market imply?,63,0.08212568239982558,0.0,0.07839667204188669,0.11310248997702838,"[+0.0522, +0.1080]","[+0.0527, +0.1095]"
+market_calibrated,Is the futures-implied distribution miscalibrated?,63,0.003729010357938886,-0.07839667204188669,0.0,0.0,"[+0.0000, +0.0000]","[+0.0000, +0.0000]"
+market_plus_macro_vintages,Does public macro data add anything beyond prices?,63,0.0167705080943193,-0.06535517430550628,0.013041497736380412,0.01881490411004066,"[+0.0000, +0.0383]","[+0.0000, +0.0379]"
+market_plus_macro_residuals,Do expectation errors matter?,63,0.004528075167245382,-0.0775976072325802,0.0007990648093064964,0.0011528068377353675,"[-0.0011, +0.0032]","[+0.0000, +0.0019]"
+market_plus_sep_residuals,Does the Fed's projected path help?,63,0.004351097012988396,-0.0777745853868372,0.0006220866550495093,0.0008974813322431302,"[-0.0031, +0.0055]","[-0.0017, +0.0036]"
+market_plus_communication,Does Fed language help?,63,0.006198584397203878,-0.0759270980026217,0.0024695740392649923,0.0035628422195557305,"[-0.0034, +0.0113]","[-0.0015, +0.0088]"
+full_model,Does the combination help?,63,0.009259316717215317,-0.07286636568261025,0.00553030635927643,0.007978545559124804,"[-0.0039, +0.0212]","[-0.0019, +0.0184]"

@@ -1,0 +1,4 @@
+horizon,n,raw_log_loss,calib_vs_raw_nats,calib_vs_raw_ci,best_feature_step,best_vs_calib_nats,best_vs_calib_ci
+T-30d,63,0.2221729232152966,-0.010976878106851492,"[-0.0844, +0.0972]",market_plus_macro_vintages,0.5175534620365023,"[+0.0074, +1.2667]"
+T-14d,63,0.19298003559837373,0.3485789871921624,"[-0.0693, +1.0661]",market_plus_macro_vintages,0.08482530395716939,"[-0.0009, +0.2133]"
+T-7d,63,0.15826964245796088,0.2858688776496038,"[-0.0698, +0.9614]",market_plus_macro_residuals,0.33045695843907646,"[+0.0156, +0.9496]"
