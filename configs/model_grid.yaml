@@ -1,0 +1,55 @@
+# ---------------------------------------------------------------------------
+# Model stack and hyperparameter grids (PROJECT_PLAN.md sections 11-12).
+# Template only - grids are deliberately small; hyperparameters are selected
+# on the VALIDATION period inside each walk-forward fold, never on test.
+# ---------------------------------------------------------------------------
+
+baselines:
+  # Section 11.1 - tiers 0-3. Tier 3 (calibrated market-only) is the true
+  # null hypothesis every richer model must beat.
+  tier0_historical_frequency: {}
+  tier1_regime_frequency: {}
+  tier2_raw_market: {}
+  tier3_calibrated_market_only:
+    calibration: ["temperature", "ridge_on_market_logits"]
+
+# Model registry: every key below maps to a class via
+# src.models.model_pipeline.make_model_pipeline; the value lists are the
+# hyperparameter grids searched on VALIDATION log loss inside each fold
+# (section 13 step 4). Grids stay deliberately small.
+models:
+  multinomial_logit:
+    # Regularized, interpretable baseline (src.models.ordinal_logit).
+    C: [0.01, 0.1, 1.0]
+
+  ordinal_logit:
+    # Proportional odds over the ordered outcomes (src.models.ordinal_logit).
+    ridge_lambda: [0.0, 0.1, 1.0]
+
+  market_logit_adjustment:
+    # Preferred structure (section 11.2, src.models.market_logit_adjustment):
+    #   logit(p_model) = alpha + beta * logit(p_market) + gamma * X
+    # Penalties shrink toward alpha=0, beta=1, gamma=0 = "trust the market".
+    alpha_penalty: [1.0]
+    beta_penalty: [1.0]
+    gamma_penalty: [0.1, 1.0, 10.0]
+
+  bayesian_shrinkage:
+    # MAP multinomial under N(0, prior_scale^2) coefficient priors
+    # (src.models.bayesian_shrinkage). Tighter scale = stronger shrinkage.
+    prior_scale: [0.5, 1.0, 2.5]
+
+  constrained_gbm:
+    # Section 11.3 - robustness challenger ONLY, never the star
+    # (src.models.constrained_gbm; caps enforced in code, violations raise).
+    max_depth: [2, 3]              # shallow trees: avoid regime memorization
+    min_child_samples: [20, 40]    # avoid fitting individual meetings
+    n_estimators: [50, 100]        # few estimators: control variance
+    learning_rate: [0.05]
+
+calibration:
+  # Section 12 - fit strictly on train/validation inside each fold.
+  primary: "temperature"
+  primary_alternative: "ridge_on_market_logits"
+  isotonic: "only_if_enough_validation_data"
+  dirichlet: "appendix_only"
