@@ -1,0 +1,305 @@
+# =============================================================================
+# Data source registry (PROJECT_PLAN.md section 7; Phase 0 feasibility gate,
+# section 21).
+#
+# Consumed by scripts/data_feasibility_check.py, which probes each source's
+# `checks` URLs, verifies the credentials named under `auth.env_vars`, and
+# writes reports/data_feasibility.md. Probes are HTTP reachability checks and
+# tiny credentialed requests - never dataset downloads.
+#
+# Honesty rules:
+#   - cost/coverage notes mirror the plan and provider documentation; anything
+#     not yet confirmed empirically is marked VERIFY.
+#   - credentials are referenced by ENVIRONMENT VARIABLE NAME only (or .env,
+#     which is gitignored). Never commit keys.
+#
+# Schema per source:
+#   description, urls{}, auth{required, paid, type, env_vars[],
+#   registration_url, credential_probe}, cost, coverage, raw_dir, notes,
+#   checks[{name, url, ok_statuses?}], providers{} (zq only, same shape).
+# =============================================================================
+
+sources:
+
+  # ---------------------------------------------------------------------------
+  # 7.1 FOMC event table sources
+  # ---------------------------------------------------------------------------
+  fomc_documents:
+    description: >
+      FOMC meeting calendars, statements, implementation notes, minutes, and
+      SEP projection materials from the Federal Reserve Board website.
+      Canonical source for data/processed/fomc_event_table.parquet.
+    urls:
+      calendar_current: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+      calendar_historical: "https://www.federalreserve.gov/monetarypolicy/fomc_historical_year.htm"
+      materials_search: "https://www.federalreserve.gov/monetarypolicy/materials/"
+    auth: {required: false, paid: false}
+    cost: "Free, public."
+    coverage: >
+      Statements since February 1994 (initially issued only when policy
+      changed); a statement after every scheduled meeting since May 1999,
+      formalized January 2000 - so full statement coverage for the 2008+
+      sample. Minutes released ~3 weeks after each meeting; SEP quarterly
+      since October 2007 (dot plot since January 2012); press conferences
+      quarterly April 2011 - December 2018, every meeting since January 2019.
+      Calendar pages distinguish scheduled from unscheduled meetings.
+      Announcement times MUST be sourced per meeting - three regimes: ~14:15
+      ET before April 2011 (and at non-press-conference meetings through
+      2012), 12:30 ET at press-conference meetings April 2011 - December
+      2012, 14:00 ET since March 2013.
+    raw_dir: "data/raw/fomc"
+    checks:
+      - {name: calendar_page, url: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"}
+      - {name: historical_archive, url: "https://www.federalreserve.gov/monetarypolicy/fomc_historical_year.htm"}
+      - {name: materials_search, url: "https://www.federalreserve.gov/monetarypolicy/materials/"}
+
+  fed_speeches:
+    description: >
+      Federal Reserve speeches and testimony (plan section 7.5) - only
+      documents timestamped BEFORE a forecast timestamp may become features.
+    urls:
+      speeches_index: "https://www.federalreserve.gov/newsevents/speeches.htm"
+      speeches_rss: "https://www.federalreserve.gov/feeds/speeches.xml"
+    auth: {required: false, paid: false}
+    cost: "Free, public."
+    coverage: >
+      Board speeches archived on the site back to ~1996; regional Fed
+      presidents' speeches live on the regional bank sites (collect in v2 as
+      needed for voter-weighted scores). Blackout windows per plan section 7.5.
+    raw_dir: "data/raw/speeches"
+    checks:
+      - {name: speeches_index, url: "https://www.federalreserve.gov/newsevents/speeches.htm"}
+      - {name: speeches_rss, url: "https://www.federalreserve.gov/feeds/speeches.xml"}
+
+  # ---------------------------------------------------------------------------
+  # 7.2 Market-implied probability data
+  # ---------------------------------------------------------------------------
+  zq_settlements:
+    description: >
+      Contract-level 30-Day Fed Funds (ZQ) daily settlement prices by contract
+      month - required for the FedWatch replication. Continuous front-month
+      series are NOT acceptable for the final benchmark (plan section 7.2).
+    auth: {required: true, paid: true, type: "provider-dependent - see providers"}
+    cost: "Paid at any provider with full history; decision pending."
+    coverage: >
+      Fed funds futures trade since 1988, so full 2008-2025 coverage exists at
+      the official source. Provider decision is THE Phase 0 gate (plan section
+      21): if 2008-2010 contract-level data is unobtainable at reasonable cost,
+      fall back to the validated 2015-2025 sample rather than faking earlier
+      data (plan section 4).
+    raw_dir: "data/raw/zq_settlements"
+    notes: >
+      CME licensing: raw settlement files must never be committed or
+      redistributed.
+    providers:
+      cme_datamine:
+        description: "Official CME historical data store (EOD settlement files)."
+        urls:
+          portal: "https://datamine.cmegroup.com"
+        auth: {required: true, paid: true, type: "CME DataMine account", env_vars: []}
+        cost: "Paid, per-dataset EOD pricing. Official and complete. VERIFY quote in Phase 0."
+        coverage: "Full ZQ history, all contract months."
+        notes: >
+          cmegroup.com properties reject scripted clients (bot protection:
+          HTTP 403 or TLS handshake failure), so a FAIL here does not mean the
+          portal is down - verify interactively in a browser.
+        checks:
+          - {name: datamine_portal, url: "https://datamine.cmegroup.com"}
+      databento:
+        description: "Modern market-data API redistributing CME Globex MDP3 history."
+        urls:
+          product: "https://databento.com"
+          api_base: "https://hist.databento.com"
+        auth:
+          required: true
+          paid: true
+          type: "API key (usage-based billing)"
+          env_vars: [DATABENTO_API_KEY]
+          registration_url: "https://databento.com/signup"
+          credential_probe: databento
+        cost: "Pay-as-you-go; EOD ZQ settlements for 15 years are cheap (dollars, not hundreds). VERIFY exact quote."
+        coverage: "CME Globex (GLBX.MDP3) dataset begins June 2010 - VERIFY; leaves a 2008-2010 gap vs the extended sample."
+        checks:
+          - {name: databento_site, url: "https://databento.com"}
+      cme_settlements_page:
+        description: "Free daily settlements page - recent sessions only; validation use."
+        urls:
+          page: "https://www.cmegroup.com/markets/interest-rates/stirs/30-day-federal-fund.settlements.html"
+        auth: {required: false, paid: false}
+        cost: "Free."
+        coverage: "Current/recent sessions only - sanity checks, not history."
+        notes: >
+          cmegroup.com serves HTTP 403 to non-browser clients (bot
+          protection); the page works interactively. A FAIL below reflects
+          scripted access only.
+        checks:
+          - {name: settlements_page, url: "https://www.cmegroup.com/markets/interest-rates/stirs/30-day-federal-fund.settlements.html"}
+
+  fedwatch_api:
+    description: >
+      Official CME FedWatch probabilities (end-of-day) - the validated market
+      benchmark for 2015+ (plan sections 4, 7.2).
+    urls:
+      product_page: "https://www.cmegroup.com/market-data/market-data-api/fedwatch-api.html"
+      api_docs: "https://cmegroupclientsite.atlassian.net/wiki/spaces/EPICSANDBOX/pages/457320466"
+      oauth_token_url: "https://auth.cmegroup.com/as/token.oauth2"  # VERIFY exact endpoint in the entitled API docs
+      api_base: "TBD - REST base path is documented in the entitled client-site docs; confirm on subscription"
+    auth:
+      required: true
+      paid: true
+      type: "OAuth 2.0 client-credentials with entitled CME client API ID"
+      env_vars: [CME_API_CLIENT_ID, CME_API_CLIENT_SECRET]
+      registration_url: "https://www.cmegroup.com/market-data/market-data-api/fedwatch-api.html"
+      credential_probe: cme_oauth
+    cost: >
+      Advertised "for as little as $25/month" (plan section 7.2). Requires CME
+      Group Login plus API entitlement.
+    coverage: >
+      End-of-day probabilities with extended history back to 2015 (the
+      validated sample, plan section 4). Intraday (60-second) FedWatch history
+      begins only 2025-11-01 - far too short for a backtest, so the T-1h
+      horizon stays appendix-only (plan section 5).
+    raw_dir: "data/raw/fedwatch"
+    notes: >
+      cmegroup.com serves HTTP 403 to non-browser clients (bot protection), so
+      the product-page check failing does not mean the API is down; the real
+      access test is the OAuth probe once credentials exist.
+    checks:
+      - {name: product_page, url: "https://www.cmegroup.com/market-data/market-data-api/fedwatch-api.html"}
+
+  nyfed_effr:
+    description: >
+      NY Fed reference-rate API for the daily effective federal funds rate
+      (EFFR) - needed for the EFFR-target wedge (plan section 8.3) and the
+      calendar-weighting mechanics (section 8.2).
+    urls:
+      page: "https://www.newyorkfed.org/markets/reference-rates/effr"
+      api_last: "https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json"
+    auth: {required: false, paid: false}
+    cost: "Free, public API."
+    coverage: >
+      The markets API serves daily EFFR back to at least July 2000 (values
+      before 2016-03-01 are under the prior methodology; the methodology
+      change itself is 2016-03-01) - fully covering the 2008+ sample. FRED
+      series (EFFR from 2000-07, DFF from 1954) remain available as an
+      optional cross-check / longer backfill.
+    raw_dir: "data/raw/fred_alfred"
+    checks:
+      - {name: effr_api_last, url: "https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json"}
+
+  # ---------------------------------------------------------------------------
+  # 7.3 Macro vintages (point-in-time only)
+  # ---------------------------------------------------------------------------
+  alfred:
+    description: >
+      FRED/ALFRED point-in-time macro vintages. ALWAYS request vintage_dates -
+      never revised series (no-leakage rule; tests/test_no_revised_macro_leakage.py).
+    urls:
+      api_base: "https://api.stlouisfed.org/fred"
+      observations_endpoint: "https://api.stlouisfed.org/fred/series/observations"  # supports vintage_dates=
+      alfred_ui: "https://alfred.stlouisfed.org"
+    auth:
+      required: true
+      paid: false
+      type: "free API key"
+      env_vars: [FRED_API_KEY]
+      registration_url: "https://fredaccount.stlouisfed.org/apikeys"
+      credential_probe: fred
+    cost: "Free."
+    coverage: >
+      Vintage depth varies by series; most core macro series have ALFRED
+      vintages predating 2008. Per-series vintage start dates are verified in
+      Phase 3 (the leakage tests depend on them).
+    raw_dir: "data/raw/fred_alfred"
+    checks:
+      # Keyless request returns HTTP 400 ("api_key is required") - that status
+      # itself proves the API host is reachable, hence ok_statuses: [400].
+      - name: api_reachable_keyless
+        url: "https://api.stlouisfed.org/fred/series?series_id=UNRATE&file_type=json"
+        ok_statuses: [400]
+    series:
+      inflation: ["CPIAUCSL", "CPILFESL", "PCEPI", "PCEPILFE"]
+      labor: ["UNRATE", "PAYEMS", "CES0500000003", "ICSA", "NROU"]
+      # NROU: CBO natural rate of unemployment (quarterly) - for the
+      # unemployment_gap feature; revision-prone, so vintages apply.
+      growth: ["GDPC1", "INDPRO", "RSAFS"]
+      # ISM manufacturing/services (plan section 7.3): not on FRED for licensing
+      # reasons - decide a substitute or drop at the Phase 3 feasibility check.
+      financial_conditions: ["NFCI", "T10Y2Y", "BAA10YM"]
+      inflation_expectations: ["T5YIE", "T10YIE"]  # confirm exact ids in Phase 3
+      policy_rates:
+        - "DFEDTARU"  # target range upper bound, from 2008-12-16
+        - "DFEDTARL"  # target range lower bound, from 2008-12-16
+        - "DFEDTAR"   # single target rate, through 2008-12-15 (all 2008 decisions before the range regime)
+        - "EFFR"      # daily effective fed funds rate, from 2000-07
+        - "DFF"       # daily fed funds rate, from 1954 (long backfill)
+
+  # ---------------------------------------------------------------------------
+  # 7.4 Expectation / nowcast residual proxies (free, defensible - NOT
+  # "consensus surprises")
+  # ---------------------------------------------------------------------------
+  cleveland_inflation_nowcast:
+    description: >
+      Cleveland Fed daily inflation nowcasts (CPI, core CPI, PCE, core PCE) -
+      the pre-release side of the CPI/PCE nowcast residual features.
+    urls:
+      page: "https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting"
+    auth: {required: false, paid: false}
+    cost: "Free."
+    coverage: >
+      Daily nowcasts published in real time since ~2014; downloadable archive
+      of historical nowcasts on the same page - VERIFY archive depth and
+      per-day timestamps in Phase 0 before relying on pre-2014 residuals.
+    raw_dir: "data/raw/fred_alfred"
+    checks:
+      - {name: nowcast_page, url: "https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting"}
+
+  atlanta_gdpnow:
+    description: >
+      Atlanta Fed GDPNow running nowcast of real GDP growth - the pre-release
+      side of the gdpnow_residual feature.
+    urls:
+      page: "https://www.atlantafed.org/cqer/research/gdpnow"
+      plan_cited_url: "https://www.atlantafed.org/research-and-data/data/gdpnow"  # as cited in the plan; may redirect
+    auth: {required: false, paid: false}
+    cost: "Free."
+    coverage: >
+      Public real-time estimates since 2014, with the model's archived
+      estimate history (spreadsheet on the page) reaching back to ~2011 -
+      VERIFY archive depth and vintage timestamps in Phase 0.
+    raw_dir: "data/raw/fred_alfred"
+    checks:
+      - {name: gdpnow_page, url: "https://www.atlantafed.org/cqer/research/gdpnow"}
+      - {name: plan_cited_url, url: "https://www.atlantafed.org/research-and-data/data/gdpnow"}
+
+  philly_spf:
+    description: >
+      Philadelphia Fed Survey of Professional Forecasters - median/mean
+      forecast history for the SPF residual features.
+    urls:
+      page: "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters"
+    auth: {required: false, paid: false}
+    cost: "Free."
+    coverage: >
+      Quarterly since 1968Q4 (ASA/NBER origins; Philadelphia Fed since 1990).
+      Release dates are documented per survey - use them for point-in-time
+      joins (a survey is usable only after its release date).
+    raw_dir: "data/raw/fred_alfred"
+    checks:
+      - {name: spf_page, url: "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters"}
+
+  # ---------------------------------------------------------------------------
+  # 7.5 SEP materials (fetched with fomc_documents; listed for the raw dir)
+  # ---------------------------------------------------------------------------
+  sep_materials:
+    description: >
+      Summary of Economic Projections tables/PDFs - subset of the FOMC
+      projection materials; kept as a separate raw directory for the SEP
+      feature builder (plan section 10.3).
+    urls:
+      example_index: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    auth: {required: false, paid: false}
+    cost: "Free, public."
+    coverage: "Quarterly since October 2007; median dots since January 2012."
+    raw_dir: "data/raw/sep"
+    checks: []  # covered by fomc_documents checks
