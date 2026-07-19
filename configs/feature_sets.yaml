@@ -1,0 +1,105 @@
+# ---------------------------------------------------------------------------
+# Feature set definitions (PROJECT_PLAN.md section 10) and ablation sequence
+# (section 16). Template only - final feature lists are frozen when the
+# feature modules are implemented.
+#
+# Discipline: keep the total feature count to a few dozen at most. Every
+# feature must be point-in-time as of the forecast timestamp (section 6).
+# ---------------------------------------------------------------------------
+
+families:
+  market:
+    # Section 10.1 - always included; both benchmark and model input.
+    - market_prob_*            # raw probability per target outcome
+    - market_expected_mid
+    - market_expected_delta_bp
+    - market_entropy
+    - market_max_prob
+    - prob_25bp_or_larger_move
+    - prob_50bp_or_larger_move
+    - prob_mass_shift_1w
+    - prob_mass_shift_1m
+    - next_meeting_expected_delta
+
+  macro_vintage:
+    # Section 10.2 - ALFRED vintages only, via src/features/macro_features.py
+    # (names match FEATURE_SPECS + DERIVED_FEATURES exactly). Strongest
+    # candidates: momentum, distance-from-target, residuals - not raw levels.
+    - core_cpi_yoy
+    - core_pce_yoy
+    - core_cpi_3m_annualized
+    - core_pce_3m_annualized
+    - core_pce_minus_target      # distance from the 2% objective
+    - unemployment_rate
+    - unemployment_gap           # UNRATE - NROU (CBO natural rate), both as-of
+    - payroll_growth_3m
+    - initial_claims_4wk         # ALFRED vintages begin 2009-05: gap before that
+    - indpro_yoy
+    - retail_sales_yoy
+    - gdpnow_latest              # requires data/raw/nowcasts/gdpnow.csv
+    - nfci                       # ALFRED vintages begin 2011-05: gap before that
+    - yield_curve_2s10s
+    - credit_spread_baa10y
+
+  macro_residuals:
+    # Section 7.4 naming: honest "nowcast residual" names, NEVER "consensus
+    # surprises". Each = actual FIRST release minus the last PRE-release
+    # nowcast/median. Require manual downloads in data/raw/nowcasts/.
+    - core_cpi_nowcast_residual
+    - pce_nowcast_residual
+    - gdpnow_residual
+    - spf_unemployment_residual
+
+  sep:
+    # Section 10.3 - latest SEP available BEFORE the forecast timestamp.
+    - sep_current_year_median
+    - sep_next_year_median
+    - sep_longer_run_median
+    - sep_dispersion_iqr
+    - sep_market_gap_current_year   # key signal: Fed path minus market path
+    - sep_shift_since_prior
+    - sep_meeting_flag
+
+  communication:
+    # Section 10.4 - prior-meeting documents and pre-forecast speeches only.
+    # Current-meeting statement/diff/presser = post-announcement leakage.
+    - prior_statement_hawkish_score
+    - prior_statement_change_score
+    - prior_minutes_hawkish_score
+    - speech_hawkish_score_mean
+    - chair_speech_hawkish_score
+    - voter_weighted_speech_score
+    - days_since_last_speech
+    - blackout_started_flag
+
+  regime:
+    # Section 10.5 - keep restrained; no election-cycle features.
+    - days_since_last_meeting
+    - sep_meeting_flag
+    - easing_cycle_flag
+    - tightening_cycle_flag
+    - zlb_flag
+    - qt_qe_regime
+    - market_uncertain_flag
+
+versions:
+  # Section 7.5 NLP plan: v1 no NLP, v2 lexicon sentiment, v3 frozen
+  # embeddings + PCA fit inside training folds only (never fine-tuned).
+  v1: [market, macro_vintage, macro_residuals, regime]
+  v2: [market, macro_vintage, macro_residuals, sep, communication, regime]
+  v3_extra:
+    embeddings:
+      model: "TBD (frozen sentence-embedding model)"
+      pca_components: 5        # 3-5, fit on training fold only
+      fine_tune: false         # NEVER true
+
+ablation_sequence:
+  # Section 16 - which information family adds incremental signal over the
+  # market? One question per row; no 25-model leaderboard.
+  - market_raw
+  - market_calibrated
+  - market_plus_macro_vintages
+  - market_plus_macro_residuals
+  - market_plus_sep_residuals
+  - market_plus_communication
+  - full_model
