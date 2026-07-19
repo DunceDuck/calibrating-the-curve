@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "calibrating-the-curve"
+version = "0.1.0"
+description = "Point-in-time probabilistic forecasting of scheduled FOMC target-rate decisions, benchmarked against Fed funds futures (see docs/PROJECT_PLAN.md)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    # --- core data layer ---
+    "pandas>=2.1",
+    "numpy>=1.26",
+    "pyarrow>=14",         # parquet IO for data/processed artifacts
+    "requests>=2.31",      # API clients (ALFRED, Fed docs, CME FedWatch)
+    "beautifulsoup4>=4.12", # FOMC calendar / statement HTML parsing
+    "PyYAML>=6.0",         # configs/*.yaml
+    "python-dotenv>=1.0",  # local credentials via .env (never committed)
+    "tzdata>=2024.1",      # IANA zone data for zoneinfo on platforms without it
+    # --- modeling & evaluation ---
+    "scikit-learn>=1.3",
+    "scipy>=1.11",
+]
+
+[project.optional-dependencies]
+# Manual nowcast/SPF workbooks (plan section 7.4): GDPNow + SPF Excel parsing.
+nowcasts = ["openpyxl>=3.1.5"]
+# Contract-level ZQ settlements via Databento (PROJECT_PLAN.md section 7.2).
+zq = ["databento>=0.38"]
+# Constrained GBM challenger only (PROJECT_PLAN.md section 11.3) - not the star.
+gbm = ["lightgbm>=4.1"]
+# v3 text features consume PRECOMPUTED frozen-embedding snapshots (plan section
+# 7.5); no embedding model is imported by this codebase, so there is no nlp extra.
+notebooks = ["jupyter>=1.0", "matplotlib>=3.8"]
+dev = ["pytest>=7.4", "ruff>=0.4"]
+
+[tool.setuptools.packages.find]
+include = ["src", "src.*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]

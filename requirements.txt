@@ -1,0 +1,19 @@
+# Core data layer
+pandas>=2.1
+numpy>=1.26
+pyarrow>=14
+requests>=2.31
+beautifulsoup4>=4.12
+PyYAML>=6.0
+python-dotenv>=1.0
+tzdata>=2024.1
+
+# Modeling & evaluation
+scikit-learn>=1.3
+scipy>=1.11
+
+# Dev / CI (offline test suite + lint)
+pytest>=7.4
+ruff>=0.4
+
+# Optional extras live in pyproject.toml: .[nowcasts] .[zq] .[gbm] .[notebooks]
