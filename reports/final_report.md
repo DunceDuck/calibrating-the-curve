@@ -9,7 +9,7 @@ benchmark replication, model stack, evaluation harness, P&L event study, and
 case-study machinery — is complete and tested (196 offline tests). The
 market benchmark is now **real**: contract-level ZQ settlements are on disk
 (2010–2026, 511 priced meeting-horizon vectors) and the replication gate
-(PROJECT_PLAN.md §26) is **passed** — a live same-day CME FedWatch read of
+(project spec §26) is **passed** — a live same-day CME FedWatch read of
 the July 2026 meeting matches within 1.9 pp (notebook 03; residual is a
 one-day settlement lag), corroborated by three dated April/June references
 within 3.2 pp, and, independently, expired contracts' final settles match

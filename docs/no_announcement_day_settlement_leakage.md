@@ -1,6 +1,6 @@
 # No announcement-day settlement leakage
 
-**Rule (PROJECT_PLAN.md §6):** for pre-announcement forecasts, FOMC
+**Rule (project spec §6):** for pre-announcement forecasts, FOMC
 announcement-day daily ZQ settlements are post-event data and must be
 excluded — unconditionally.
 

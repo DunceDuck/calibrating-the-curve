@@ -5,7 +5,7 @@ Machine-generated from live probes - do not edit; re-run the script to refresh.
 
 Probes are HTTP reachability checks and tiny credentialed requests (a few KB at
 most) - they demonstrate access, not data quality. Dataset-level validation
-happens in Phases 1-3 (PROJECT_PLAN.md section 21).
+happens in Phases 1-3 (project spec section 21).
 
 ## Bottom line
 

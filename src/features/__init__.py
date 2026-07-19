@@ -1,1 +1,1 @@
-"""Point-in-time feature construction (PROJECT_PLAN.md section 10)."""
+"""Point-in-time feature construction (project spec section 10)."""

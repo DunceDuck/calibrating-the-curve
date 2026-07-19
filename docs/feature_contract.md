@@ -6,7 +6,7 @@ enter a forecast), and the **leakage guard** that enforces that timing in
 code. This is the §6/§10 contract: a feature used at forecast timestamp *t*
 (16:00 ET on the horizon's forecast date) must have been knowable at *t*.
 
-Universal rules (PROJECT_PLAN.md §6):
+Universal rules (project spec §6):
 
 1. **Timestamp rule** — a data point with release timestamp `r` is usable iff
    `r ≤ t`. Date-only releases get the conservative rule: usable from

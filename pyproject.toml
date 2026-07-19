@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "calibrating-the-curve"
 version = "0.1.0"
-description = "Point-in-time probabilistic forecasting of scheduled FOMC target-rate decisions, benchmarked against Fed funds futures (see docs/PROJECT_PLAN.md)."
+description = "Point-in-time probabilistic forecasting of scheduled FOMC target-rate decisions, benchmarked against Fed funds futures."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -26,9 +26,9 @@ dependencies = [
 [project.optional-dependencies]
 # Manual nowcast/SPF workbooks (plan section 7.4): GDPNow + SPF Excel parsing.
 nowcasts = ["openpyxl>=3.1.5"]
-# Contract-level ZQ settlements via Databento (PROJECT_PLAN.md section 7.2).
+# Contract-level ZQ settlements via Databento (project spec section 7.2).
 zq = ["databento>=0.38"]
-# Constrained GBM challenger only (PROJECT_PLAN.md section 11.3) - not the star.
+# Constrained GBM challenger only (project spec section 11.3) - not the star.
 gbm = ["lightgbm>=4.1"]
 # v3 text features consume PRECOMPUTED frozen-embedding snapshots (plan section
 # 7.5); no embedding model is imported by this codebase, so there is no nlp extra.

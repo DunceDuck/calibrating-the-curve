@@ -98,7 +98,7 @@ with market-uncertain meetings); one-question-per-step **ablations**; §18
 **case studies** including the mandatory market-was-right honesty case and
 a real March 2020 emergency appendix.
 
-> Standing rule (PROJECT_PLAN §17): any P&L shown here is a **fixed
+> Standing rule (project spec §17): any P&L shown here is a **fixed
 > unit-notional event study** — a translation of probability disagreement
 > into trades, not proof of scalable alpha. Three claims are kept separate
 > and never conflated: (1) probabilistic forecast quality (§14 tables),
@@ -192,7 +192,7 @@ against CME references; stop on discrepancies) → build
 `market_probabilities` / `market_features` → re-run notebooks 05–06 on the
 real frame.
 
-## Success criteria (PROJECT_PLAN §24)
+## Success criteria (project spec §24)
 
 - [x] **Clean scheduled-FOMC event table with target-range labels** — 143
   scheduled meetings, invariants tested.

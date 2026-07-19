@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase 0 data-feasibility gate (PROJECT_PLAN.md sections 7 and 21).
+"""Phase 0 data-feasibility gate (project spec sections 7 and 21).
 
 Probes every source registered in configs/data_sources.yaml - HTTP
 reachability plus credential presence and, where possible, a tiny
@@ -372,7 +372,7 @@ def write_report(reports: list[SourceReport]) -> None:
         "",
         "Probes are HTTP reachability checks and tiny credentialed requests (a few KB at",
         "most) - they demonstrate access, not data quality. Dataset-level validation",
-        "happens in Phases 1-3 (PROJECT_PLAN.md section 21).",
+        "happens in Phases 1-3 (project spec section 21).",
         "",
         "## Bottom line",
         "",

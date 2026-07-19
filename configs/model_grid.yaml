@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# Model stack and hyperparameter grids (PROJECT_PLAN.md sections 11-12).
+# Model stack and hyperparameter grids (project spec sections 11-12).
 # Template only - grids are deliberately small; hyperparameters are selected
 # on the VALIDATION period inside each walk-forward fold, never on test.
 # ---------------------------------------------------------------------------

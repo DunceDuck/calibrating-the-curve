@@ -1,5 +1,5 @@
 # =============================================================================
-# Data source registry (PROJECT_PLAN.md section 7; Phase 0 feasibility gate,
+# Data source registry (project spec section 7; Phase 0 feasibility gate,
 # section 21).
 #
 # Consumed by scripts/data_feasibility_check.py, which probes each source's

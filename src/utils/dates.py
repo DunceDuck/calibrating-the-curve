@@ -1,6 +1,6 @@
 """Business-day and US/Eastern timestamp helpers for the forecast-horizon logic.
 
-Implements the timestamp conventions of docs/PROJECT_PLAN.md:
+Implements the timestamp conventions of the project spec:
 
 * Section 5 (forecast horizons): T-30d / T-14d / T-7d are calendar-day offsets
   from the FOMC announcement date, adjusted to the *prior* business day when

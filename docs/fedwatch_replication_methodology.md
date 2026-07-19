@@ -2,7 +2,7 @@
 
 How `src/market/fedwatch_replication.py` turns contract-level ZQ settlements
 into market-implied probability vectors `P_market(Y_i = r)` over post-meeting
-target-range midpoints (PROJECT_PLAN.md §8), and how the result is accepted
+target-range midpoints (project spec §8), and how the result is accepted
 or rejected (§20, §26).
 
 ## Inputs and the no-leakage chokepoint

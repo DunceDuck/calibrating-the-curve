@@ -18,7 +18,7 @@ format:
 	$(PYTHON) -m ruff format src tests scripts
 	$(PYTHON) -m ruff check --fix src tests scripts
 
-# Build the point-in-time datasets (PROJECT_PLAN.md sections 7 and 26).
+# Build the point-in-time datasets (project spec sections 7 and 26).
 # These entry points are stubs for now and fail loudly until implemented.
 # Real data fetches are run manually by the user - never in tests or CI.
 data:

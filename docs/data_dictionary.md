@@ -1,7 +1,7 @@
 # Data dictionary
 
 Column-level documentation for every dataset the pipeline reads or writes
-(PROJECT_PLAN.md §7). Each artifact is marked **PRESENT** (built, on disk) or
+(project spec §7). Each artifact is marked **PRESENT** (built, on disk) or
 **GATED** (schema and loader implemented; the data itself awaits an access
 decision or a manual download — the loaders fail loudly with instructions,
 they never fabricate).

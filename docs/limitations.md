@@ -2,7 +2,7 @@
 
 An honest list. Some limitations are the current state of the data, some are
 permanent properties of the problem. None are hidden in footnotes elsewhere —
-this file is the collection point (PROJECT_PLAN.md §4, §8, §9, §17, §23).
+this file is the collection point (project spec §4, §8, §9, §17, §23).
 
 ## 1. The real result so far is a null, and its scope is limited
 
