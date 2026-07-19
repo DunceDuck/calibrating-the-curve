@@ -1,0 +1,69 @@
+# ---------------------------------------------------------------------------
+# Evaluation configuration (PROJECT_PLAN.md sections 5, 13-17).
+# Template only - fold boundaries and thresholds are frozen before modeling.
+# ---------------------------------------------------------------------------
+
+horizons:
+  # Section 5 - forecast timestamps are 4:00 p.m. ET on the forecast date
+  # (section 6). T-1h is appendix-only (needs true intraday data).
+  core: ["T-30d", "T-14d", "T-7d", "T-1d"]
+  appendix: ["T-1h"]
+  forecast_time_et: "16:00"
+
+sample:
+  # Section 4 - scheduled meetings only in the primary sample; emergency
+  # meetings (e.g. March 2020) go to an appendix case study.
+  start_year: 2008
+  end_year: 2025
+  scheduled_only: true
+  emergency_meetings: "appendix_only"
+
+walk_forward:
+  # Section 13 - expanding window by meeting date. Preprocessing, PCA,
+  # hyperparameters, and calibration all fit inside the fold.
+  scheme: "expanding"
+  folds:
+    - {train: "2008-2016", validation: "2017", test: "2018"}
+    - {train: "2008-2017", validation: "2018", test: "2019"}
+    - {train: "2008-2018", validation: "2019", test: "2020"}   # test: scheduled only
+    - {train: "2008-2019", validation: "2020", test: "2021"}   # val: scheduled only
+    - {train: "2008-2020", validation: "2021", test: "2022"}
+    - {train: "2008-2021", validation: "2022", test: "2023"}
+    - {train: "2008-2022", validation: "2023", test: "2024"}
+    - {train: "2008-2023", validation: "2024", test: "2025"}
+
+metrics:
+  # Section 14 - proper scoring rules; paired differences vs the market.
+  primary: "log_loss"
+  paired_delta_vs: ["raw_market", "calibrated_market_only"]
+  report_units: ["nats", "bits"]
+  secondary: ["brier", "rps", "ece"]
+
+bootstrap:
+  # Small sample: confidence intervals matter as much as point estimates.
+  paired_across_meetings: true
+  block_by_year: true
+  n_resamples: 10000
+  confidence_level: 0.95
+
+uncertainty_buckets:
+  # Section 15 - the headline likely comes from the uncertain buckets.
+  market_uncertain_max_prob: 0.90
+  very_uncertain_max_prob: 0.75
+  extra_buckets:
+    - all_scheduled
+    - hike_cut_cycle
+    - sep_meetings
+    - non_sep_meetings
+    - tightening_cycles
+    - easing_cycles
+    - zlb_near_zlb
+    - inflation_shock_2022
+
+pnl:
+  # Section 17 - secondary, unit-notional event study. No Kelly sizing.
+  signal: "model_expected_mid_minus_market_expected_mid"
+  trade_threshold_bp: "selected_on_validation_only"
+  position_sizing: "fixed_unit_notional"
+  cost_scenarios: ["zero", "conservative", "stressed"]
+  outputs: ["bps_per_trade", "hit_rate", "drawdown", "turnover"]
